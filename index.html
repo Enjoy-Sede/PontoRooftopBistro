@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Enjoy Rooftop · Ponto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0D1F3C; --navy-medium: #2B4A6B; --navy-dark: #1B3A4B;
+    --blue: #3B6E9E; --gold: #C9A84C; --gold-dark: #9E8344;
+    --olive: #6B7A2E; --cream: #F4F1EB; --cream-dark: #E8E4DB;
+    --green: #22C55E; --amber: #F59E0B; --red: #EF4444;
+    --info: #3B82F6;
+    --fd: 'Montserrat', sans-serif;
+    --r: 12px; --rs: 8px;
+    --sh-md: 0 4px 16px rgba(13,31,60,.06);
+    --sh-lg: 0 12px 36px rgba(13,31,60,.10);
+    --border: rgba(13,31,60,.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font-family: var(--fd);
+    background: var(--navy);
+    background: radial-gradient(circle at top, var(--navy-medium) 0%, var(--navy) 60%);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .card {
+    width: 100%; max-width: 380px; background: #fff; border-radius: var(--r);
+    box-shadow: var(--sh-lg); overflow: hidden;
+  }
+  .card-header {
+    background: var(--navy); padding: 28px 24px 20px; text-align: center;
+    border-bottom: 3px solid var(--gold);
+  }
+  .eyebrow {
+    font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .card-header h1 {
+    font-size: 22px; font-weight: 800; color: var(--cream); margin: 6px 0 0;
+    letter-spacing: -0.5px;
+  }
+  .card-body { padding: 24px; }
+  label {
+    display: block; font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--navy-medium); margin-bottom: 6px;
+  }
+  select, input {
+    width: 100%; padding: 12px 14px; font-size: 15px; font-family: var(--fd);
+    border: 1px solid var(--border); border-radius: var(--rs); margin-bottom: 16px;
+    background: #fff; color: var(--navy); outline: none; transition: box-shadow .15s;
+  }
+  select:focus, input:focus { box-shadow: 0 0 0 3px rgba(201,168,76,.25); border-color: var(--gold); }
+  button {
+    width: 100%; padding: 14px; font-size: 14px; font-weight: 700; font-family: var(--fd);
+    letter-spacing: .3px; border: none; border-radius: var(--rs); cursor: pointer;
+    background: var(--gold); color: var(--navy); transition: transform .1s, opacity .15s;
+  }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.secondary { background: var(--navy); color: #fff; margin-top: 10px; }
+  .msg { font-size: 13px; text-align: center; margin-top: 12px; line-height: 1.5; }
+  .msg.erro { color: var(--red); font-weight: 600; }
+  .badge {
+    display: inline-block; padding: 6px 14px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .badge.ok { background: rgba(34,197,94,.12); color: #16803d; }
+  .badge.atencao { background: rgba(245,158,11,.14); color: #a16207; }
+  .badge.critico { background: rgba(239,68,68,.12); color: #b91c1c; }
+  .resultado { text-align: center; }
+  .resultado .rotulo { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .resultado .hora { font-size: 31px; font-weight: 800; color: var(--gold-dark); letter-spacing: -1px; margin: 6px 0 10px; }
+  .hidden { display: none !important; }
+  .footer-note {
+    text-align: center; font-size: 9px; font-weight: 600; color: var(--navy-medium);
+    opacity: .6; padding: 14px; letter-spacing: .3px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-header">
+    <div class="eyebrow">Enjoy Rooftop Bistro</div>
+    <h1>Ponto Eletrônico</h1>
+  </div>
+
+  <div class="card-body">
+
+    <!-- ETAPA 1: identificação -->
+    <div id="etapa-login">
+      <label for="nome">Colaborador</label>
+      <select id="nome"><option value="">Carregando...</option></select>
+
+      <label for="senha">Senha (4 primeiros dígitos do CPF)</label>
+      <input id="senha" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+
+      <button id="btn-consultar">Continuar</button>
+      <div id="msg-login" class="msg"></div>
+    </div>
+
+    <!-- ETAPA 2: confirmação -->
+    <div id="etapa-confirmar" class="hidden">
+      <div class="resultado">
+        <div class="eyebrow" style="color:var(--gold-dark)">Confirme a batida</div>
+        <div class="rotulo" id="rotulo-confirmar"></div>
+      </div>
+      <button id="btn-confirmar" style="margin-top:16px;">Confirmar</button>
+      <button class="secondary" id="btn-cancelar">Cancelar</button>
+      <div id="msg-confirmar" class="msg"></div>
+    </div>
+
+    <!-- ETAPA 3: resultado -->
+    <div id="etapa-resultado" class="hidden">
+      <div class="resultado">
+        <div class="rotulo" id="rotulo-resultado"></div>
+        <div class="hora" id="hora-resultado"></div>
+        <span class="badge" id="badge-resultado"></span>
+      </div>
+      <button class="secondary" id="btn-novo" style="margin-top:20px;">Fazer novo registro</button>
+    </div>
+
+  </div>
+  <div class="footer-note">Enjoy Educação · Encourage new journey on you.</div>
+</div>
+
+<script>
+  // ⬇️ COLE AQUI A URL DO SEU WEB APP DO GOOGLE APPS SCRIPT ⬇️
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzGOKXfaw8-VQUb5yXc7Rq3SuSo90B4CKNTlJcs8Xf7nJwCr4kjYxQo6FSQjOm-EM-E/exec";
+
+  const elNome = document.getElementById('nome');
+  const elSenha = document.getElementById('senha');
+  const elMsgLogin = document.getElementById('msg-login');
+  const elMsgConfirmar = document.getElementById('msg-confirmar');
+
+  const etapaLogin = document.getElementById('etapa-login');
+  const etapaConfirmar = document.getElementById('etapa-confirmar');
+  const etapaResultado = document.getElementById('etapa-resultado');
+
+  let pendente = null; // { nome, senha, tipo, rotulo }
+
+  async function chamarAPI(payload) {
+    const resp = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return resp.json();
+  }
+
+  async function carregarFuncionarios() {
+    try {
+      const resp = await fetch(APPS_SCRIPT_URL + '?action=funcionarios');
+      const data = await resp.json();
+      elNome.innerHTML = '<option value="">Selecione...</option>';
+      (data.funcionarios || []).forEach(nome => {
+        const opt = document.createElement('option');
+        opt.value = nome; opt.textContent = nome;
+        elNome.appendChild(opt);
+      });
+    } catch (e) {
+      elNome.innerHTML = '<option value="">Erro ao carregar</option>';
+    }
+  }
+  carregarFuncionarios();
+
+  document.getElementById('btn-consultar').addEventListener('click', async () => {
+    elMsgLogin.textContent = '';
+    const nome = elNome.value;
+    const senha = elSenha.value.trim();
+    if (!nome) { elMsgLogin.textContent = 'Selecione seu nome.'; elMsgLogin.className = 'msg erro'; return; }
+    if (senha.length !== 4) { elMsgLogin.textContent = 'Digite os 4 dígitos da senha.'; elMsgLogin.className = 'msg erro'; return; }
+
+    const btn = document.getElementById('btn-consultar');
+    btn.disabled = true; btn.textContent = 'Verificando...';
+    try {
+      const data = await chamarAPI({ nome, senha, etapa: 'consultar' });
+      if (!data.ok) {
+        elMsgLogin.textContent = data.erro || 'Não foi possível continuar.';
+        elMsgLogin.className = 'msg erro';
+      } else {
+        pendente = { nome, senha, tipo: data.tipo, rotulo: data.rotulo };
+        document.getElementById('rotulo-confirmar').textContent = data.rotulo;
+        etapaLogin.classList.add('hidden');
+        etapaConfirmar.classList.remove('hidden');
+      }
+    } catch (e) {
+      elMsgLogin.textContent = 'Erro de conexão. Tente novamente.';
+      elMsgLogin.className = 'msg erro';
+    }
+    btn.disabled = false; btn.textContent = 'Continuar';
+  });
+
+  document.getElementById('btn-cancelar').addEventListener('click', () => {
+    pendente = null;
+    etapaConfirmar.classList.add('hidden');
+    etapaLogin.classList.remove('hidden');
+    elMsgConfirmar.textContent = '';
+  });
+
+  document.getElementById('btn-confirmar').addEventListener('click', async () => {
+    if (!pendente) return;
+    const btn = document.getElementById('btn-confirmar');
+    btn.disabled = true; btn.textContent = 'Registrando...';
+    try {
+      const data = await chamarAPI({ nome: pendente.nome, senha: pendente.senha, etapa: 'confirmar' });
+      if (!data.ok) {
+        elMsgConfirmar.textContent = data.erro || 'Não foi possível registrar.';
+        elMsgConfirmar.className = 'msg erro';
+      } else {
+        document.getElementById('rotulo-resultado').textContent = data.rotulo;
+        document.getElementById('hora-resultado').textContent = data.hora;
+        const badge = document.getElementById('badge-resultado');
+        const statusUpper = (data.status || '').toUpperCase();
+        let classe = 'ok', texto = data.status;
+        if (statusUpper.includes('ATRASADO') || statusUpper.includes('EXTRA') || statusUpper.includes('CEDO')) classe = 'atencao';
+        if (statusUpper.includes('FORA DA JANELA') || statusUpper.includes('EXCEDIDO')) classe = 'critico';
+        if (statusUpper === 'OK' || statusUpper === 'NO HORARIO') { classe = 'ok'; texto = 'No horário'; }
+        badge.className = 'badge ' + classe;
+        badge.textContent = texto;
+
+        etapaConfirmar.classList.add('hidden');
+        etapaResultado.classList.remove('hidden');
+      }
+    } catch (e) {
+      elMsgConfirmar.textContent = 'Erro de conexão. Tente novamente.';
+      elMsgConfirmar.className = 'msg erro';
+    }
+    btn.disabled = false; btn.textContent = 'Confirmar';
+  });
+
+  document.getElementById('btn-novo').addEventListener('click', () => {
+    pendente = null;
+    elSenha.value = '';
+    elMsgLogin.textContent = '';
+    etapaResultado.classList.add('hidden');
+    etapaLogin.classList.remove('hidden');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enjoy Rooftop · Painel do Gestor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0D1F3C; --navy-medium: #2B4A6B; --navy-dark: #1B3A4B;
+    --blue: #3B6E9E; --gold: #C9A84C; --gold-dark: #9E8344;
+    --olive: #6B7A2E; --cream: #F4F1EB; --cream-dark: #E8E4DB;
+    --green: #22C55E; --amber: #F59E0B; --red: #EF4444; --info: #3B82F6;
+    --fd: 'Montserrat', sans-serif;
+    --r: 12px; --rs: 8px;
+    --sh-md: 0 4px 16px rgba(13,31,60,.06);
+    --sh-lg: 0 12px 36px rgba(13,31,60,.10);
+    --border: rgba(13,31,60,.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--fd); background: var(--cream); color: var(--navy); }
+  header {
+    background: var(--navy); padding: 20px 28px; border-bottom: 3px solid var(--gold);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  header .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); }
+  header h1 { font-size: 22px; font-weight: 800; color: var(--cream); margin: 4px 0 0; letter-spacing: -.5px; }
+  #btn-sair { background: transparent; border: 1px solid var(--gold); color: var(--gold); padding: 8px 16px; border-radius: var(--rs); font-family: var(--fd); font-weight: 700; font-size: 11px; cursor: pointer; text-transform: uppercase; letter-spacing: .5px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+
+  /* ---- LOGIN GATE ---- */
+  #gate { max-width: 360px; margin: 80px auto; background: #fff; border-radius: var(--r); box-shadow: var(--sh-lg); padding: 32px; text-align: center; }
+  #gate .eyebrow { color: var(--gold-dark); font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+  #gate h2 { font-size: 20px; font-weight: 800; margin: 6px 0 20px; }
+  #gate input { width: 100%; padding: 12px 14px; font-size: 15px; font-family: var(--fd); border: 1px solid var(--border); border-radius: var(--rs); margin-bottom: 14px; text-align: center; letter-spacing: 4px; }
+  #gate button { width: 100%; padding: 12px; font-weight: 700; font-family: var(--fd); border: none; border-radius: var(--rs); background: var(--gold); color: var(--navy); cursor: pointer; }
+  #gate .erro { color: var(--red); font-size: 12px; margin-top: 10px; font-weight: 600; }
+
+  /* ---- KPI CARDS ---- */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .kpi { background: #fff; border-radius: var(--r); box-shadow: var(--sh-md); padding: 16px 18px; border-left: 4px solid var(--gold); }
+  .kpi.green { border-left-color: var(--green); }
+  .kpi.amber { border-left-color: var(--amber); }
+  .kpi.red { border-left-color: var(--red); }
+  .kpi .label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--navy-medium); }
+  .kpi .value { font-size: 31px; font-weight: 800; letter-spacing: -1px; margin-top: 4px; }
+
+  /* ---- PANEL ---- */
+  .panel { background: #fff; border-radius: var(--r); box-shadow: var(--sh-md); padding: 20px; margin-bottom: 24px; }
+  .panel h3 { font-size: 16px; font-weight: 700; margin: 0 0 14px; }
+  .filtros { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .filtros label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--navy-medium); display:block; margin-bottom:4px; }
+  .filtros input, .filtros select { padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--rs); font-family: var(--fd); font-size: 13px; }
+  #btn-atualizar { background: var(--navy); color:#fff; border:none; padding:10px 18px; border-radius:var(--rs); font-family:var(--fd); font-weight:700; font-size:12px; cursor:pointer; align-self:flex-end; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { text-align: left; font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--navy-medium); border-bottom: 2px solid var(--border); padding: 8px 10px; }
+  tbody td { padding: 10px; border-bottom: 1px solid var(--border); }
+  tbody tr:hover { background: var(--cream); }
+  td.chave { font-weight: 700; }
+
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 9px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+  .badge.ok { background: rgba(34,197,94,.12); color: #16803d; }
+  .badge.atencao { background: rgba(245,158,11,.14); color: #a16207; }
+  .badge.critico { background: rgba(239,68,68,.12); color: #b91c1c; }
+
+  /* ---- QR GENERATOR ---- */
+  .qr-row { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+  .qr-row input { flex: 1; min-width: 220px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--rs); font-family: var(--fd); font-size: 13px; }
+  .qr-row button { background: var(--gold); color: var(--navy); border: none; padding: 10px 18px; border-radius: var(--rs); font-family: var(--fd); font-weight: 700; font-size: 12px; cursor: pointer; }
+  #qr-img { display: none; margin-top: 16px; border: 8px solid var(--navy); border-radius: var(--rs); }
+  #qr-download { display: none; margin-top: 10px; font-size: 12px; color: var(--blue); text-decoration: none; font-weight: 700; }
+
+  .vazio { text-align: center; padding: 30px; color: var(--navy-medium); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="eyebrow">Enjoy Rooftop Bistro</div>
+  <h2>Painel do Gestor</h2>
+  <input id="pin-input" type="password" inputmode="numeric" placeholder="PIN">
+  <button id="btn-entrar">Entrar</button>
+  <div class="erro" id="gate-erro"></div>
+</div>
+
+<div id="app" style="display:none;">
+  <header>
+    <div>
+      <div class="eyebrow">Enjoy Rooftop Bistro</div>
+      <h1>Painel do Gestor · Ponto</h1>
+    </div>
+    <button id="btn-sair">Sair</button>
+  </header>
+
+  <main>
+    <div class="kpis">
+      <div class="kpi" id="kpi-total"><div class="label">Registros hoje</div><div class="value">0</div></div>
+      <div class="kpi green" id="kpi-ok"><div class="label">No horário</div><div class="value">0</div></div>
+      <div class="kpi amber" id="kpi-atencao"><div class="label">Atenção</div><div class="value">0</div></div>
+      <div class="kpi red" id="kpi-critico"><div class="label">Crítico</div><div class="value">0</div></div>
+    </div>
+
+    <div class="panel">
+      <h3>Registros de ponto</h3>
+      <div class="filtros">
+        <div>
+          <label>Data</label>
+          <input type="date" id="filtro-data">
+        </div>
+        <div>
+          <label>Colaborador</label>
+          <select id="filtro-nome"><option value="">Todos</option></select>
+        </div>
+        <button id="btn-atualizar">Atualizar</button>
+      </div>
+      <div id="tabela-container">
+        <div class="vazio">Carregando registros...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Gerar QR code para o mural</h3>
+      <div class="qr-row">
+        <input id="qr-url" type="text" placeholder="Cole aqui o link final do GitHub Pages (ex: https://seuusuario.github.io/enjoy-ponto/)">
+        <button id="btn-gerar-qr">Gerar QR Code</button>
+      </div>
+      <img id="qr-img" width="260" height="260">
+      <br>
+      <a id="qr-download" download="qrcode-ponto-enjoy.png">Baixar imagem do QR code</a>
+    </div>
+  </main>
+</div>
+
+<script>
+  // ⬇️ COLE AQUI A URL DO SEU WEB APP DO GOOGLE APPS SCRIPT ⬇️
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzGOKXfaw8-VQUb5yXc7Rq3SuSo90B4CKNTlJcs8Xf7nJwCr4kjYxQo6FSQjOm-EM-E/exec";
+
+  let PIN = localStorage.getItem('enjoy_ponto_pin') || '';
+  let registrosCache = [];
+
+  function hojeISO() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+
+  document.getElementById('filtro-data').value = hojeISO();
+
+  async function tentarEntrar(pin) {
+    const resp = await fetch(APPS_SCRIPT_URL + '?action=registros&pin=' + encodeURIComponent(pin));
+    const data = await resp.json();
+    return data;
+  }
+
+  document.getElementById('btn-entrar').addEventListener('click', async () => {
+    const pin = document.getElementById('pin-input').value.trim();
+    const btn = document.getElementById('btn-entrar');
+    btn.disabled = true; btn.textContent = 'Verificando...';
+    const data = await tentarEntrar(pin);
+    btn.disabled = false; btn.textContent = 'Entrar';
+    if (!data.ok) {
+      document.getElementById('gate-erro').textContent = data.erro || 'PIN inválido.';
+      return;
+    }
+    PIN = pin;
+    localStorage.setItem('enjoy_ponto_pin', pin);
+    registrosCache = data.registros || [];
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    montarFiltroNomes();
+    renderizar();
+  });
+
+  document.getElementById('btn-sair').addEventListener('click', () => {
+    localStorage.removeItem('enjoy_ponto_pin');
+    location.reload();
+  });
+
+  async function atualizarRegistros() {
+    const data = await tentarEntrar(PIN);
+    if (data.ok) registrosCache = data.registros || [];
+    renderizar();
+  }
+  document.getElementById('btn-atualizar').addEventListener('click', atualizarRegistros);
+
+  function montarFiltroNomes() {
+    const nomes = [...new Set(registrosCache.map(r => r.nome))].sort();
+    const sel = document.getElementById('filtro-nome');
+    sel.innerHTML = '<option value="">Todos</option>';
+    nomes.forEach(n => {
+      const opt = document.createElement('option');
+      opt.value = n; opt.textContent = n;
+      sel.appendChild(opt);
+    });
+  }
+
+  function classificarStatus(status) {
+    const s = (status || '').toUpperCase();
+    if (s.includes('FORA DA JANELA') || s.includes('EXCEDIDO')) return 'critico';
+    if (s.includes('ATRASADO') || s.includes('EXTRA') || s.includes('CEDO')) return 'atencao';
+    return 'ok';
+  }
+
+  function dataBR(iso) {
+    const [y,m,d] = iso.split('-');
+    return d + '/' + m + '/' + y;
+  }
+
+  function renderizar() {
+    const filtroData = document.getElementById('filtro-data').value;
+    const filtroNome = document.getElementById('filtro-nome').value;
+    const dataAlvo = filtroData ? dataBR(filtroData) : null;
+
+    let filtrados = registrosCache.filter(r => {
+      if (dataAlvo && r.data !== dataAlvo) return false;
+      if (filtroNome && r.nome !== filtroNome) return false;
+      return true;
+    });
+    filtrados.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+    let ok = 0, atencao = 0, critico = 0;
+    filtrados.forEach(r => {
+      const c = classificarStatus(r.status);
+      if (c === 'ok') ok++; else if (c === 'atencao') atencao++; else critico++;
+    });
+    document.querySelector('#kpi-total .value').textContent = filtrados.length;
+    document.querySelector('#kpi-ok .value').textContent = ok;
+    document.querySelector('#kpi-atencao .value').textContent = atencao;
+    document.querySelector('#kpi-critico .value').textContent = critico;
+
+    const cont = document.getElementById('tabela-container');
+    if (filtrados.length === 0) {
+      cont.innerHTML = '<div class="vazio">Nenhum registro encontrado para esse filtro.</div>';
+      return;
+    }
+
+    const tipoLabel = {
+      ENTRADA: 'Entrada', SAIDA_ALMOCO: 'Saída Almoço',
+      RETORNO_ALMOCO: 'Retorno Almoço', SAIDA: 'Saída'
+    };
+
+    let html = '<table><thead><tr><th>Data</th><th>Hora</th><th>Colaborador</th><th>Tipo</th><th>Status</th></tr></thead><tbody>';
+    filtrados.forEach(r => {
+      const classe = classificarStatus(r.status);
+      html += '<tr>' +
+        '<td>' + r.data + '</td>' +
+        '<td>' + r.hora + '</td>' +
+        '<td class="chave">' + r.nome + '</td>' +
+        '<td>' + (tipoLabel[r.tipo] || r.tipo) + '</td>' +
+        '<td><span class="badge ' + classe + '">' + r.status + '</span></td>' +
+        '</tr>';
+    });
+    html += '</tbody></table>';
+    cont.innerHTML = html;
+  }
+
+  document.getElementById('filtro-data').addEventListener('change', renderizar);
+  document.getElementById('filtro-nome').addEventListener('change', renderizar);
+
+  document.getElementById('btn-gerar-qr').addEventListener('click', () => {
+    const url = document.getElementById('qr-url').value.trim();
+    if (!url) return;
+    const src = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(url);
+    const img = document.getElementById('qr-img');
+    img.src = src;
+    img.style.display = 'block';
+    const dl = document.getElementById('qr-download');
+    dl.href = src;
+    dl.style.display = 'inline-block';
+  });
+
+  // login automático se já houver PIN salvo
+  (async function initAuto() {
+    if (!PIN) return;
+    const data = await tentarEntrar(PIN);
+    if (data.ok) {
+      registrosCache = data.registros || [];
+      document.getElementById('gate').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      montarFiltroNomes();
+      renderizar();
+    }
+  })();
+</script>
+</body>
+</html>
