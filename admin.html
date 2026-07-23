@@ -73,11 +73,28 @@
   #qr-download { display: none; margin-top: 10px; font-size: 12px; color: var(--blue); text-decoration: none; font-weight: 700; }
 
   .vazio { text-align: center; padding: 30px; color: var(--navy-medium); font-size: 13px; }
+
+  /* ---- ZONA DE RISCO ---- */
+  .panel.perigo { border: 1px solid rgba(239,68,68,.3); }
+  .panel.perigo h3 { color: var(--red); }
+  .panel.perigo p { font-size: 12px; color: var(--navy-medium); margin: 0 0 14px; line-height: 1.6; }
+  #btn-apagar-registros {
+    background: var(--red); color: #fff; border: none; padding: 10px 18px; border-radius: var(--rs);
+    font-family: var(--fd); font-weight: 700; font-size: 12px; cursor: pointer;
+  }
+  #btn-apagar-registros:disabled { opacity: .5; cursor: not-allowed; }
+  #msg-apagar { font-size: 12px; margin-top: 10px; font-weight: 600; }
+  #msg-apagar.ok { color: #16803d; }
+  #msg-apagar.erro { color: var(--red); }
 </style>
 </head>
 <body>
 
-<div id="gate">
+<div id="loading" style="max-width:360px;margin:80px auto;text-align:center;color:var(--navy-medium);font-size:13px;">
+  Carregando...
+</div>
+
+<div id="gate" style="display:none;">
   <div class="eyebrow">Enjoy Rooftop Bistro</div>
   <h2>Painel do Gestor</h2>
   <input id="pin-input" type="password" inputmode="numeric" placeholder="PIN">
@@ -129,6 +146,13 @@
       <img id="qr-img" width="260" height="260">
       <br>
       <a id="qr-download" download="qrcode-ponto-enjoy.png">Baixar imagem do QR code</a>
+    </div>
+
+    <div class="panel perigo">
+      <h3>Zona de risco · Ambiente de testes</h3>
+      <p>Apaga permanentemente todos os registros de ponto de todos os colaboradores na planilha. Use só durante os testes — não existe "desfazer".</p>
+      <button id="btn-apagar-registros">Apagar todos os registros</button>
+      <div id="msg-apagar"></div>
     </div>
   </main>
 </div>
@@ -258,6 +282,45 @@
   document.getElementById('filtro-data').addEventListener('change', renderizar);
   document.getElementById('filtro-nome').addEventListener('change', renderizar);
 
+  document.getElementById('btn-apagar-registros').addEventListener('click', async () => {
+    const msg = document.getElementById('msg-apagar');
+    msg.textContent = ''; msg.className = '';
+
+    const confirmacao1 = confirm('Isso vai apagar TODOS os registros de ponto de TODOS os colaboradores. Essa ação não pode ser desfeita. Continuar?');
+    if (!confirmacao1) return;
+
+    const digitado = prompt('Pra confirmar de verdade, digite APAGAR (em maiúsculas):');
+    if (digitado !== 'APAGAR') {
+      msg.textContent = 'Cancelado — nada foi apagado.';
+      msg.className = 'erro';
+      return;
+    }
+
+    const btn = document.getElementById('btn-apagar-registros');
+    btn.disabled = true; btn.textContent = 'Apagando...';
+    try {
+      const resp = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ acao: 'limpar_registros', pin: PIN })
+      });
+      const data = await resp.json();
+      if (!data.ok) {
+        msg.textContent = data.erro || 'Não foi possível apagar.';
+        msg.className = 'erro';
+      } else {
+        msg.textContent = 'Registros apagados com sucesso.';
+        msg.className = 'ok';
+        registrosCache = [];
+        renderizar();
+      }
+    } catch (e) {
+      msg.textContent = 'Erro de conexão. Tente novamente.';
+      msg.className = 'erro';
+    }
+    btn.disabled = false; btn.textContent = 'Apagar todos os registros';
+  });
+
   document.getElementById('btn-gerar-qr').addEventListener('click', () => {
     const url = document.getElementById('qr-url').value.trim();
     if (!url) return;
@@ -270,17 +333,35 @@
     dl.style.display = 'inline-block';
   });
 
-  // login automático se já houver PIN salvo
+  // login automático se já houver PIN salvo (evita pedir PIN de novo a cada F5)
   (async function initAuto() {
-    if (!PIN) return;
-    const data = await tentarEntrar(PIN);
-    if (data.ok) {
-      registrosCache = data.registros || [];
-      document.getElementById('gate').style.display = 'none';
-      document.getElementById('app').style.display = 'block';
-      montarFiltroNomes();
-      renderizar();
+    const loading = document.getElementById('loading');
+    const gate = document.getElementById('gate');
+
+    if (!PIN) {
+      loading.style.display = 'none';
+      gate.style.display = 'block';
+      return;
     }
+
+    try {
+      const data = await tentarEntrar(PIN);
+      if (data.ok) {
+        registrosCache = data.registros || [];
+        loading.style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        montarFiltroNomes();
+        renderizar();
+        return;
+      }
+    } catch (e) {
+      // segue para a tela de PIN abaixo
+    }
+
+    // PIN salvo não é mais válido (ou falhou a conexão) — pede de novo
+    localStorage.removeItem('enjoy_ponto_pin');
+    loading.style.display = 'none';
+    gate.style.display = 'block';
   })();
 </script>
 </body>
